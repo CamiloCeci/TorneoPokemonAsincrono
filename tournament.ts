@@ -1,8 +1,7 @@
-// [COMPAÑERO 2 - EJERCICIO 10] Torneo eliminatorio completo
-import { BattleSimulator } from './battleSimulator.js';
-import { Comparator, comparePokemonByStat } from './comparator.js';
-import { PokemonService } from './pokemonService.js';
 import { Pokemon } from './types.js';
+import { Comparator, comparePokemonByStat } from './comparator.js';
+import { BattleSimulator } from './battleSimulator.js';
+import { PokemonService } from './pokemonService.js';
 
 export class Tournament {
   private service: PokemonService;
@@ -17,13 +16,53 @@ export class Tournament {
     );
   }
 
-  // TODO:
-  // 1. Obtener competidores con this.service.getBatchResilient(pokemonIds).
-  // 2. Lanzar Error si competitors.length === 0.
-  // 3. Mostrar ranking previo ordenado por ataque usando this.attackComparator.sort().
-  // 4. Ejecutar rondas eliminatorias de 2 en 2 (si queda 1 impar, pasa directo a la siguiente ronda).
-  // 5. Retornar y anunciar al campeón.
   async runTournament(pokemonIds: (string | number)[]): Promise<Pokemon> {
-    throw new Error('TODO: Implementar runTournament');
+    console.log('🏆 Iniciando torneo...');
+
+    let competitors = await this.service.getBatchResilient(pokemonIds);
+
+    if (competitors.length === 0) {
+      throw new Error('No hay competidores válidos para iniciar el torneo.');
+    }
+
+    console.log(`📋 ${competitors.length} competidores registrados\n`);
+
+    const rankedByAttack = this.attackComparator.sort(competitors).reverse();
+    console.log('📊 Ranking previo por ataque:');
+    rankedByAttack.forEach((p, idx) => {
+      console.log(
+        `  ${idx + 1}. ${p.name} (ATK: ${p.attack}, HP: ${p.hp}, SPD: ${p.speed})`
+      );
+    });
+
+    let round = 1;
+
+    while (competitors.length > 1) {
+      console.log(`\n⚔️ RONDA ${round}`);
+      const nextRound: Pokemon[] = [];
+
+      for (let i = 0; i < competitors.length; i += 2) {
+        if (i + 1 < competitors.length) {
+          const p1 = competitors[i];
+          const p2 = competitors[i + 1];
+
+          console.log(`  ${p1.name} vs ${p2.name}`);
+          const result = this.simulator.battle(p1, p2);
+          console.log(`    ✅ ${result.summary}`);
+
+          nextRound.push(result.winner);
+        } else {
+          console.log(`  ${competitors[i].name} pasa automáticamente`);
+          nextRound.push(competitors[i]);
+        }
+      }
+
+      competitors = nextRound;
+      round++;
+    }
+
+    const champion = competitors[0];
+    console.log(`\n🎉 ¡${champion.name} es el CAMPEÓN!`);
+    return champion;
   }
 }

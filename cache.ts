@@ -10,38 +10,48 @@ export class Cache<K, V> {
     this.cache = new Map();
   }
 
-  // TODO: Si existe la clave, incrementar hits y retornar valor; si no, incrementar misses y retornar undefined
   get(key: K): V | undefined {
-    throw new Error('TODO: Implementar get');
+    if (this.cache.has(key)) {
+      this.hits++;
+      return this.cache.get(key);
+    }
+
+    this.misses++;
+    return undefined;
   }
 
-  // TODO: Almacenar o actualizar clave-valor
   set(key: K, value: V): void {
-    throw new Error('TODO: Implementar set');
+    this.cache.set(key, value);
   }
 
-  // TODO: Verificar existencia sin modificar hits/misses
   has(key: K): boolean {
-    throw new Error('TODO: Implementar has');
+    return this.cache.has(key);
   }
 
-  // TODO: Eliminar clave específica
   delete(key: K): boolean {
-    throw new Error('TODO: Implementar delete');
+    return this.cache.delete(key);
   }
 
-  // TODO: Limpiar Map y reiniciar hits y misses a 0
   clear(): void {
-    throw new Error('TODO: Implementar clear');
+    this.cache.clear();
+    this.hits = 0;
+    this.misses = 0;
   }
 
-  // TODO: Retornar cantidad de elementos almacenados
   size(): number {
-    throw new Error('TODO: Implementar size');
+    return this.cache.size;
   }
 
-  // TODO: Retornar { hits, misses, size, hitRate } (ej. "40.0%" o "0.0%" si no hubo consultas)
   getStats(): CacheStats {
-    throw new Error('TODO: Implementar getStats');
+    const total = this.hits + this.misses;
+    const hitRate =
+      total === 0 ? '0.0%' : `${((this.hits / total) * 100).toFixed(1)}%`;
+
+    return {
+      hits: this.hits,
+      misses: this.misses,
+      size: this.cache.size,
+      hitRate,
+    };
   }
 }

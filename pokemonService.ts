@@ -14,24 +14,56 @@ export class PokemonService {
     return String(identifier).trim().toLowerCase();
   }
 
-  // TODO:
-  // 1. Buscar promesa en caché por key normalizada. Si existe, log "✅ Cache hit: ..." y retornarla.
-  // 2. Si no existe, log "🌐 Fetching: ...", crear requestPromise = fetchPokemon(key):
-  //    - .then(pokemon => registrar también String(pokemon.id) y pokemon.name.toLowerCase(), retornar pokemon)
-  //    - .catch(err => this.cache.delete(key); throw err)
-  // 3. Guardar requestPromise en this.cache.set(key, requestPromise) antes de retornarla.
   async getPokemon(identifier: string | number): Promise<Pokemon> {
-    throw new Error('TODO: Implementar getPokemon');
+    const key = this.normalizeKey(identifier);
+    const cached = this.cache.get(key);
+
+    if (cached) {
+      console.log(`✅ Cache hit: ${identifier}`);
+      return cached;
+    }
+
+    console.log(`🌐 Fetching: ${identifier}`);
+
+    const requestPromise = fetchPokemon(key)
+      .then((pokemon) => {
+        this.cache.set(String(pokemon.id), requestPromise);
+        this.cache.set(pokemon.name.toLowerCase(), requestPromise);
+        return pokemon;
+      })
+      .catch((error) => {
+        this.cache.delete(key);
+        throw error;
+      });
+
+    this.cache.set(key, requestPromise);
+    return requestPromise;
   }
 
-  // TODO: Ejecutar getPokemon en paralelo con Promise.all()
   async getBatch(identifiers: (string | number)[]): Promise<Pokemon[]> {
-    throw new Error('TODO: Implementar getBatch');
+    return Promise.all(identifiers.map((id) => this.getPokemon(id)));
   }
 
-  // TODO: Igual que getBatch pero con Promise.allSettled() y console.warn() para fallos
   async getBatchResilient(identifiers: (string | number)[]): Promise<Pokemon[]> {
-    throw new Error('TODO: Implementar getBatchResilient');
+    const results = await Promise.allSettled(
+      identifiers.map((id) => this.getPokemon(id))
+    );
+
+    const validPokemon: Pokemon[] = [];
+
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        validPokemon.push(result.value);
+      } else {
+        const reason =
+          result.reason instanceof Error
+            ? result.reason.message
+            : String(result.reason);
+        console.warn(`⚠️ Omitiendo "${identifiers[index]}": ${reason}`);
+      }
+    });
+
+    return validPokemon;
   }
 
   clearCache(): void {

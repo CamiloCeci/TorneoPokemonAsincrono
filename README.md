@@ -10,7 +10,7 @@ timeout.ts
 retry.ts
 
 Responsabilidad compañero 2:
-comparatos.ts
+comparator.ts
 battleSimulator.ts
 tournament.ts
 main.ts

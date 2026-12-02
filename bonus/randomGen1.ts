@@ -1,43 +1,37 @@
-import { Pokemon } from '../types.js';
-import { Tournament } from '../tournament.js';
+// [COMPAÑERO 2 - BONUS 2] Obtención de 8 Pokémon aleatorios sin repetir de la 1.ª generación
 
-interface PokemonListResponse {
+export interface Gen1ListResponse {
   results: Array<{
     name: string;
     url: string;
   }>;
 }
 
-export async function getRandomGen1Names(count: number = 8): Promise<string[]> {
+export async function getRandomGen1PokemonNames(
+  count: number = 8
+): Promise<string[]> {
   const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151');
 
   if (!response.ok) {
-    throw new Error(`Error HTTP ${response.status} al obtener la lista de Gen 1`);
+    throw new Error(
+      `Error HTTP ${response.status} al obtener la lista de Pokémon de Gen 1`
+    );
   }
 
-  const data = (await response.json()) as PokemonListResponse;
-  const names = data.results.map((entry) => entry.name);
+  const data = (await response.json()) as Gen1ListResponse;
+  const pool = data.results.map((item) => item.name);
 
-  if (count > names.length) {
-    throw new Error(`Se solicitaron ${count} Pokémon, pero solo hay ${names.length} disponibles.`);
+  if (count > pool.length) {
+    throw new Error(
+      `No se pueden seleccionar ${count} Pokémon únicos de un total de ${pool.length}`
+    );
   }
 
-  // Mezcla aleatoria (Fisher-Yates) para garantizar selección sin repetidos
-  for (let i = names.length - 1; i > 0; i--) {
+  // Mezcla Fisher-Yates para garantizar selección aleatoria sin repetidos
+  for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [names[i], names[j]] = [names[j], names[i]];
+    [pool[i], pool[j]] = [pool[j], pool[i]];
   }
 
-  return names.slice(0, count);
-}
-
-export async function runRandomGen1Tournament(
-  tournament: Tournament,
-  count: number = 8
-): Promise<Pokemon> {
-  console.log(`\n🎲 Seleccionando ${count} Pokémon aleatorios de la Primera Generación...`);
-  const randomNames = await getRandomGen1Names(count);
-  console.log(`🎯 Participantes sorteados: ${randomNames.join(', ')}\n`);
-
-  return tournament.runTournament(randomNames);
+  return pool.slice(0, count);
 }

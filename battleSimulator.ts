@@ -1,14 +1,6 @@
 // [COMPAÑERO 2 - EJERCICIO 9] Simulador de batallas por turnos
 import { Comparator, comparePokemonByStat } from './comparator.js';
-import { Pokemon } from './types';
-import { getTypeMultiplier } from './bonus/typeEffectiveness.js';
-
-export interface BattleResult {
-  winner: Pokemon;
-  loser: Pokemon;
-  rounds: number;
-  summary: string;
-}
+import { BattleResult, Pokemon } from './types.js';
 
 export class BattleSimulator {
   private speedComparator: Comparator<Pokemon>;
@@ -31,18 +23,12 @@ export class BattleSimulator {
 
     while (attacker.hp > 0 && defender.hp > 0 && rounds < maxRounds) {
       // Fórmula proporcional: la defensa reduce el daño sin anularlo
-      const basedamage = Math.max(
+      const damage = Math.max(
         1,
         ((attacker.pokemon.attack * attacker.pokemon.attack) /
-          (attacker.pokemon.attack + defender.pokemon.defense)) * 0.5
+          (attacker.pokemon.attack + defender.pokemon.defense)) *
+          0.5
       );
-
-      const multiplier = getTypeMultiplier(
-        attacker.pokemon.types,
-        defender.pokemon.types
-      );
-
-      const damage = Math.max(1, basedamage * multiplier);
       defender.hp -= damage;
       rounds++;
 

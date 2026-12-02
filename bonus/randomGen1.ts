@@ -7,12 +7,31 @@ export interface Gen1ListResponse {
   }>;
 }
 
-// TODO:
-// 1. Consultar https://pokeapi.co/api/v2/pokemon?limit=151 con fetch() y validar response.ok.
-// 2. Seleccionar `count` (por defecto 8) nombres al azar sin repetir.
-// 3. Retornar el arreglo de nombres seleccionados.
 export async function getRandomGen1PokemonNames(
   count: number = 8
 ): Promise<string[]> {
-  throw new Error('TODO: Implementar getRandomGen1PokemonNames');
+  const response = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151');
+
+  if (!response.ok) {
+    throw new Error(
+      `Error HTTP ${response.status} al obtener la lista de Pokémon de Gen 1`
+    );
+  }
+
+  const data = (await response.json()) as Gen1ListResponse;
+  const pool = data.results.map((item) => item.name);
+
+  if (count > pool.length) {
+    throw new Error(
+      `No se pueden seleccionar ${count} Pokémon únicos de un total de ${pool.length}`
+    );
+  }
+
+  // Mezcla Fisher-Yates para garantizar selección aleatoria sin repetidos
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  return pool.slice(0, count);
 }

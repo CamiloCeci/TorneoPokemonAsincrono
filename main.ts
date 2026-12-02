@@ -1,4 +1,4 @@
-import { fetchPokemon, fetchMultiplePokemon } from './fetcher.js';
+import { fetchPokemon, fetchMultiplePokemon } from './pokemonApi.js';
 import { PokemonService } from './pokemonService.js';
 import { BattleSimulator } from './battleSimulator.js';
 import { Tournament } from './tournament.js';
